@@ -1,3 +1,5 @@
+> **Windows 2.1.0** · Pri spúšťaní EXE nastala chyba kompatibility s .NET Framework. Verziu pre Windows sme preto stiahli. Oba balíky pre Linux fungujú.
+
 # QuizArena · Po desiatej
 
 Slovenský párty kvíz pre **2 až 8 tímov**. Otázky vidia všetci na spoločnej obrazovke. Moderátor ovláda hru z mobilu alebo z počítača. Stačí domáca sieť, hra funguje aj bez internetu.
@@ -6,7 +8,6 @@ Slovenský párty kvíz pre **2 až 8 tímov**. Otázky vidia všetci na spoloč
 
 | Počítač | Stiahnuť hru | Veľkosť |
 | --- | --- | ---: |
-| Windows 10 alebo 11 · Intel a AMD, x64 | [QuizArena.exe](https://github.com/Interacti0n/QuizArena-release/releases/download/v2.1.0/QuizArena.exe) | 39,6 MiB |
 | Linux · Intel a AMD, x86_64 | [QuizArena pre Linux x64](https://github.com/Interacti0n/QuizArena-release/releases/download/v2.1.0/QuizArena-v2.1.0-linux-x64.tar.gz) | 48,4 MiB |
 | Linux · ARM, aarch64 | [QuizArena pre Linux ARM64](https://github.com/Interacti0n/QuizArena-release/releases/download/v2.1.0/QuizArena-v2.1.0-linux-arm64.tar.gz) | 47,7 MiB |
 

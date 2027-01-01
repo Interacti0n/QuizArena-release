@@ -1,0 +1,76 @@
+# QuizArena · Po desiatej
+
+Slovenský párty kvíz pre **2 až 8 tímov**. Otázky vidia všetci na spoločnej obrazovke. Moderátor ovláda hru z mobilu alebo z počítača. Stačí domáca sieť, hra funguje aj bez internetu.
+
+### Stiahnuť verziu 2.1.0
+
+| Počítač | Stiahnuť hru | Veľkosť |
+| --- | --- | ---: |
+| Windows 10 alebo 11 · Intel a AMD, x64 | [QuizArena.exe](https://github.com/Interacti0n/QuizArena-release/releases/download/v2.1.0/QuizArena.exe) | 39,6 MiB |
+| Linux · Intel a AMD, x86_64 | [QuizArena pre Linux x64](https://github.com/Interacti0n/QuizArena-release/releases/download/v2.1.0/QuizArena-v2.1.0-linux-x64.tar.gz) | 48,4 MiB |
+| Linux · ARM, aarch64 | [QuizArena pre Linux ARM64](https://github.com/Interacti0n/QuizArena-release/releases/download/v2.1.0/QuizArena-v2.1.0-linux-arm64.tar.gz) | 47,7 MiB |
+
+[Poznámky k vydaniu](https://github.com/Interacti0n/QuizArena-release/releases/tag/v2.1.0) · [Kontrolné súčty SHA-256](SHA256SUMS.txt) · [Ako skontrolovať stiahnutú hru](#overenie)
+
+Na stiahnutie ani hranie nepotrebuješ účet na GitHube. Node.js je už súčasťou hry. GitHub automaticky pridáva aj archívy „Source code“. V tomto repozitári obsahujú návod, kontrolné súčty a obrázky. Na hranie použi súbor z tabuľky.
+
+![Výber z troch kvízov na počítači](media/edicie.jpg)
+
+## Čo si zahráme?
+
+**Šak to viem! – Po desiatej** je kvíz pre dospelých. V troch kolách je 75 otázok. Moderátor má k dispozícii aj 30 náhradných otázok. Po treťom kole príde finále s tajnými stávkami na papieri. Pri remíze rozhodne rozstrel.
+
+| Kolo | Čo vás čaká |
+| --- | --- |
+| Ticho, už to začína! | Filmy a seriály podľa čudných opisov deja, hereckých trojíc, emoji a hlášok |
+| Mami, ešte päť minút! | Hry, hity, filmy a internet, keď sa ešte napaľovali cédečká |
+| Na čo si zas myslel? | Dvojzmysly s prekvapivo slušnými odpoveďami |
+
+V tom istom súbore sú aj **Silvester 2026** a rodinné **Vianoce 2026**. Každú partiu môžeš uložiť a dohrať samostatne.
+
+![Prvé kolo edície Po desiatej](media/po-desiatej.jpg)
+
+## Ako začať
+
+**Windows.** Ulož `QuizArena.exe` do vlastného zapisovateľného priečinka a spusti ho dvojklikom. Hra používa .NET Framework a Microsoft Edge WebView2. Ak sa WebView2 nedá spustiť, hra ponúkne otvorenie TV v bežnom prehliadači. Hru ukončíš zatvorením okna alebo cez **Alt + F4**.
+
+**Linux.** Architektúru zistíš príkazom `uname -m`. Rozbaľ archív, otvor terminál v rozbalenom priečinku a spusti `./QuizArena`. Ak po kopírovaní chýba právo na spustenie, vrátiš ho cez `chmod +x QuizArena`. Použi bežný používateľský účet. Hra vyžaduje glibc 2.28+, libstdc++ 6.0.25+ a libatomic.so.1. Nechaj terminál otvorený, hru v ňom ukončíš cez **Ctrl + C**.
+
+1. Na počítači sa zobrazí QR kód. Ak sa na Linuxe prehliadač neotvorí, použi adresu z terminálu, zvyčajne `http://127.0.0.1:5197/show/start`.
+2. Klikni na **Ovládať z počítača** alebo pripoj mobil k rovnakej domácej Wi-Fi a naskenuj kód. Pri párovaní potvrď mobil, iba ak sa štyri číslice na oboch obrazovkách zhodujú.
+3. Vyber **Po desiatej → Hrať**, pridaj tímy a spusti hru. Na TV premietaj iba obraz pre hráčov. Moderátor vidí aj odpovede.
+
+<a id="overenie"></a>
+## Ako si overiť súbor
+
+Súbory vydania nemajú digitálny podpis vydavateľa. Pri spustení EXE môže Windows SmartScreen zobraziť upozornenie. Ochranu počítača nechaj zapnutú. Stiahnutý súbor môžeš skontrolovať aj cez Microsoft Defender alebo svoj antivírus.
+
+**Windows PowerShell** v priečinku so stiahnutou hrou
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\QuizArena.exe
+```
+
+**Linux** pred rozbalením, podľa svojho procesora
+
+```sh
+sha256sum QuizArena-v2.1.0-linux-x64.tar.gz
+```
+
+Na ARM64 nahraď `x64` za `arm64`. Porovnaj celý výsledok s [kontrolným súčtom pre svoj súbor](SHA256SUMS.txt). Ak sa líši, súbor nespúšťaj. Zhoda potvrdzuje, že máš rovnaký súbor ako vo vydaní. Sama osebe nedokazuje bezpečnosť programu.
+
+## Čo hra robí na počítači
+
+- Spustí miestny herný server. Predvolene počúva na porte TCP 5197 na všetkých IPv4 rozhraniach, aby sa mohli pripojiť mobil a TV. Iné zariadenia v sieti môžu vidieť obraz pre hráčov. Moderovanie z mobilu vyžaduje spárovanie.
+- Hraj na dôveryhodnej domácej sieti. Ak sa firewall opýta, povoľ prístup len na súkromnej sieti. Port nesprístupňuj cez internet.
+- Vo Windows sa pri prvom spustení rozbalia súčasti hry vrátane `QuizArena.Server.exe`, knižníc WebView2 a licencií do `%LOCALAPPDATA%\QuizArena`. Hra pred použitím overuje ich kontrolné súčty. Postup sa ukladá do priečinka `.local` pri EXE.
+- Na Linuxe sa postup ukladá do `~/.local/share/quizarena` alebo `$XDG_DATA_HOME/quizarena`. Návod a licencie zobrazíš aj cez `./QuizArena --manual` a `./QuizArena --licenses`.
+- Názvy tímov, skóre a hlášky zostávajú v uloženej hre na počítači. Pri hraní u kamaráta s tým počítaj. Odkazy na zdroje otázok vedú na externé stránky a otvoríš ich podľa potreby.
+
+## Čo sme otestovali vo verzii 2.1.0
+
+- Prešlo všetkých 151 automatických testov. Na Linuxe x64 aj na hernom serveri pre Windows pod Wine prešla celá nová edícia vrátane stávok, finále a štyroch rozstrelov.
+- Na Linuxe x64 sme vyskúšali aj ovládanie v prehliadači. Spustenie, uloženie a obnovenie hry prešlo na x64 aj na ARM64 v emulátore QEMU.
+- Pre Windows sme skontrolovali aj rozbalenie súčastí z EXE. Okno WebView2 sme na počítači s Windowsom zatiaľ neoverili.
+
+Tento repozitár slúži na distribúciu hotových verzií. Zdrojový projekt zostáva súkromný. Autori a licencie pribalených hudobných ukážok sú dostupní v hre cez **Nastavenia → Hudobné ukážky a autori**.

@@ -1,17 +1,18 @@
-> **Windows 2.1.0** · Pri spúšťaní EXE nastala chyba kompatibility s .NET Framework. Verziu pre Windows sme preto stiahli. Oba balíky pre Linux fungujú.
-
 # QuizArena · Po desiatej
 
 Slovenský párty kvíz pre **2 až 8 tímov**. Otázky vidia všetci na spoločnej obrazovke. Moderátor ovláda hru z mobilu alebo z počítača. Stačí domáca sieť, hra funguje aj bez internetu.
 
-### Stiahnuť verziu 2.1.0
+### Stiahnuť verziu 2.1.1
+
+**Hráš na Windowse?** Verzia 2.1.1 opravuje chybu pri spustení EXE z verzie 2.1.0. Pri vypnutej hre nahraď starý EXE novým súborom a ponechaj si priečinok `.local` s uloženými hrami.
 
 | Počítač | Stiahnuť hru | Veľkosť |
 | --- | --- | ---: |
-| Linux · Intel a AMD, x86_64 | [QuizArena pre Linux x64](https://github.com/Interacti0n/QuizArena-release/releases/download/v2.1.0/QuizArena-v2.1.0-linux-x64.tar.gz) | 48,4 MiB |
-| Linux · ARM, aarch64 | [QuizArena pre Linux ARM64](https://github.com/Interacti0n/QuizArena-release/releases/download/v2.1.0/QuizArena-v2.1.0-linux-arm64.tar.gz) | 47,7 MiB |
+| Windows 10 alebo 11 · Intel a AMD, x64 | [QuizArena.exe](https://github.com/Interacti0n/QuizArena-release/releases/download/v2.1.1/QuizArena.exe) | 39,6 MiB |
+| Linux · Intel a AMD, x86_64 | [QuizArena pre Linux x64](https://github.com/Interacti0n/QuizArena-release/releases/download/v2.1.1/QuizArena-v2.1.1-linux-x64.tar.gz) | 48,4 MiB |
+| Linux · ARM, aarch64 | [QuizArena pre Linux ARM64](https://github.com/Interacti0n/QuizArena-release/releases/download/v2.1.1/QuizArena-v2.1.1-linux-arm64.tar.gz) | 47,7 MiB |
 
-[Poznámky k vydaniu](https://github.com/Interacti0n/QuizArena-release/releases/tag/v2.1.0) · [Kontrolné súčty SHA-256](SHA256SUMS.txt) · [Ako skontrolovať stiahnutú hru](#overenie)
+[Poznámky k vydaniu](https://github.com/Interacti0n/QuizArena-release/releases/tag/v2.1.1) · [Kontrolné súčty SHA-256](SHA256SUMS.txt) · [Ako skontrolovať stiahnutú hru](#overenie)
 
 Na stiahnutie ani hranie nepotrebuješ účet na GitHube. Node.js je už súčasťou hry. GitHub automaticky pridáva aj archívy „Source code“. V tomto repozitári obsahujú návod, kontrolné súčty a obrázky. Na hranie použi súbor z tabuľky.
 
@@ -33,7 +34,7 @@ V tom istom súbore sú aj **Silvester 2026** a rodinné **Vianoce 2026**. Každ
 
 ## Ako začať
 
-**Windows.** Ulož `QuizArena.exe` do vlastného zapisovateľného priečinka a spusti ho dvojklikom. Hra používa .NET Framework a Microsoft Edge WebView2. Ak sa WebView2 nedá spustiť, hra ponúkne otvorenie TV v bežnom prehliadači. Hru ukončíš zatvorením okna alebo cez **Alt + F4**.
+**Windows.** Ulož `QuizArena.exe` do vlastného zapisovateľného priečinka a spusti ho dvojklikom. Hra používa .NET Framework 4.7.2 alebo novší a Microsoft Edge WebView2. Ak sa WebView2 nedá spustiť, hra ponúkne otvorenie TV v bežnom prehliadači. Hru ukončíš zatvorením okna alebo cez **Alt + F4**.
 
 **Linux.** Architektúru zistíš príkazom `uname -m`. Rozbaľ archív, otvor terminál v rozbalenom priečinku a spusti `./QuizArena`. Ak po kopírovaní chýba právo na spustenie, vrátiš ho cez `chmod +x QuizArena`. Použi bežný používateľský účet. Hra vyžaduje glibc 2.28+, libstdc++ 6.0.25+ a libatomic.so.1. Nechaj terminál otvorený, hru v ňom ukončíš cez **Ctrl + C**.
 
@@ -55,7 +56,7 @@ Get-FileHash -Algorithm SHA256 .\QuizArena.exe
 **Linux** pred rozbalením, podľa svojho procesora
 
 ```sh
-sha256sum QuizArena-v2.1.0-linux-x64.tar.gz
+sha256sum QuizArena-v2.1.1-linux-x64.tar.gz
 ```
 
 Na ARM64 nahraď `x64` za `arm64`. Porovnaj celý výsledok s [kontrolným súčtom pre svoj súbor](SHA256SUMS.txt). Ak sa líši, súbor nespúšťaj. Zhoda potvrdzuje, že máš rovnaký súbor ako vo vydaní. Sama osebe nedokazuje bezpečnosť programu.
@@ -68,10 +69,12 @@ Na ARM64 nahraď `x64` za `arm64`. Porovnaj celý výsledok s [kontrolným súč
 - Na Linuxe sa postup ukladá do `~/.local/share/quizarena` alebo `$XDG_DATA_HOME/quizarena`. Návod a licencie zobrazíš aj cez `./QuizArena --manual` a `./QuizArena --licenses`.
 - Názvy tímov, skóre a hlášky zostávajú v uloženej hre na počítači. Pri hraní u kamaráta s tým počítaj. Odkazy na zdroje otázok vedú na externé stránky a otvoríš ich podľa potreby.
 
-## Čo sme otestovali vo verzii 2.1.0
+## Čo sme otestovali vo verzii 2.1.1
 
 - Prešlo všetkých 151 automatických testov. Na Linuxe x64 aj na hernom serveri pre Windows pod Wine prešla celá nová edícia vrátane stávok, finále a štyroch rozstrelov.
 - Na Linuxe x64 sme vyskúšali aj ovládanie v prehliadači. Spustenie, uloženie a obnovenie hry prešlo na x64 aj na ARM64 v emulátore QEMU.
-- Pre Windows sme skontrolovali aj rozbalenie súčastí z EXE. Okno WebView2 sme na počítači s Windowsom zatiaľ neoverili.
+- Na Windows Serveri 2025 a Linuxe x64 aj ARM64 sme spustili balíky na príslušnej architektúre a načítali všetky otázky novej edície. Na Windowse sme overili aj zobrazenie ovládacích prvkov párovania vo WebView2 a vypnutie servera po zatvorení okna.
+
+[Výsledky testov týchto troch balíkov na GitHube](https://github.com/Interacti0n/QuizArena-release/actions/runs/53179662819)
 
 Tento repozitár slúži na distribúciu hotových verzií. Zdrojový projekt zostáva súkromný. Autori a licencie pribalených hudobných ukážok sú dostupní v hre cez **Nastavenia → Hudobné ukážky a autori**.

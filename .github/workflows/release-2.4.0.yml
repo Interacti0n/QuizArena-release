@@ -1,0 +1,31 @@
+name: Nahrať overené balíky QuizArena v2.4.0
+on:
+  push:
+    branches:
+      - packages/v2.4.0
+    paths:
+      - .github/workflows/release-2.4.0.yml
+permissions:
+  contents: write
+jobs:
+  upload:
+    if: github.repository == 'Interacti0n/QuizArena-release'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Prevziať súbory vydania
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Overiť kontrolné súčty
+        shell: bash
+        run: |
+          echo '663d6d9cd8cafa867e36f2595a42d4df3f390051bdc63c3f7a7330767641ce9b  SHA256SUMS.txt' | sha256sum --strict -c -
+          sha256sum --strict -c SHA256SUMS.txt
+      - name: Priložiť súbory do konceptu vydania
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh api repos/Interacti0n/QuizArena-release/releases/507197709 | jq -e '.draft and .tag_name == "v2.4.0" and .target_commitish == "a88de90b801013c2364420a89f41407765098b42" and (.assets | length == 0)'
+          gh release upload v2.4.0 -R Interacti0n/QuizArena-release QuizArena.exe QuizArena-v2.4.0-linux-x64.tar.gz QuizArena-v2.4.0-linux-arm64.tar.gz SHA256SUMS.txt

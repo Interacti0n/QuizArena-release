@@ -1,0 +1,129 @@
+name: Test balíkov pred vydaním 2.4.0
+on:
+  push:
+    branches: [packages/v2.4.0]
+    paths: [.github/workflows/test-packages.yml]
+permissions: {}
+jobs:
+  windows:
+    name: Windows x64 – EXE a WebView2
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - name: Skontrolovať súbor a spustiť hru
+        shell: powershell
+        run: |
+          try {
+            $ErrorActionPreference = 'Stop'
+            $ProgressPreference = 'SilentlyContinue'
+            $exe = Join-Path $env:RUNNER_TEMP 'QuizArena.exe'
+            curl.exe -fsSL --retry 2 -o $exe 'https://raw.githubusercontent.com/Interacti0n/QuizArena-release/${{ github.sha }}/QuizArena.exe'
+            if ($LASTEXITCODE -ne 0) { throw 'Download failed' }
+            if ((Get-FileHash -Algorithm SHA256 $exe).Hash -ne '177a9fdf99bff39e7236c824d637adaec05c8b82994ca3cb22d2a8a94f2acbd3') { throw 'SHA-256' }
+            Write-Host '::notice::Stiahnutie a SHA-256 OK'
+            Add-Type -AssemblyName UIAutomationClient
+            Add-Type -AssemblyName UIAutomationTypes
+            $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--force-renderer-accessibility'
+            $game = Start-Process -FilePath $exe -WorkingDirectory $env:RUNNER_TEMP -PassThru
+            $origin = 'http://127.0.0.1:5197'
+            $pack = $null
+            function Get-GameStatus {
+              $game.Refresh()
+              $showing = $game.MainWindowHandle -ne 0
+              $extracted = @(Get-ChildItem "$env:LOCALAPPDATA\QuizArena\Runtime-*\*" -ErrorAction SilentlyContinue)
+              $backend = @(Get-Process -Name 'QuizArena.Server' -ErrorAction SilentlyContinue)
+              Write-Host "::notice::Files = $($extracted.Count), window = $showing, server = $($backend.Count)"
+              if ($showing) {
+                $app = [Windows.Automation.AutomationElement]::FromHandle($game.MainWindowHandle)
+                $children = $app.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition)
+                $labels = @($children | ForEach-Object { $_.Current.Name } | Where-Object { $_ -match 'QuizAren|WebView|spusti|runtime|assembly|Could not|Exception|initializ|[Pp]ort 5197|Server sa|error|[Ss]ystem\.' } | Select-Object -First 4)
+                $summary = ($labels -join ' ') -replace '[\r\n]+',' ' -replace '[A-Z]:\\[^ ]+','(path)'
+                Write-Host "::notice::Game window with $($children.Count) elements. $($summary.Substring(0,[Math]::Min(300,$summary.Length)))"
+              }
+            }
+            $packFile = Join-Path $env:RUNNER_TEMP 'questions.json'
+            for ($i=0; $i -lt 15; $i++) {
+              Start-Sleep -Seconds 1
+              if ($game.HasExited) { throw "Launcher exited, code $($game.ExitCode)" }
+              curl.exe -fs --max-time 3 -o $packFile "$origin/api/party/pack/crew2"
+              if ($LASTEXITCODE -eq 0) {
+                $pack = Get-Content -Raw -Encoding utf8 $packFile | ConvertFrom-Json
+                break
+              }
+              if ($i -eq 3) { Get-GameStatus }
+            }
+            if ($null -eq $pack) { Get-GameStatus; throw 'Game server unavailable' }
+            Write-Host '::notice::Local server started'
+            $count = 0
+            foreach ($round in $pack.rounds) { foreach ($category in $round) { $count += $category.questions.Count } }
+            if ($pack.rounds.Count -ne 3 -or $count -ne 75 -or $pack.ties.Count -ne 4 -or $pack.final.statements.Count -ne 5 -or $pack.final.explanations.Count -ne 5) { throw 'Unexpected question pack' }
+            $refereeNote = $pack.rounds[2][0].questions[4].note
+            $options = $pack.rounds[2][2].questions[4].choices
+            if (-not $refereeNote.Contains('17.3.2.2') -or -not $refereeNote.Contains('21.3.2.3')) { throw 'FIVB references' }
+            if (@($options | ForEach-Object { ($_ -split [char]0x2013)[0].Trim() } | Sort-Object -Unique).Count -ne 4) { throw 'Question 65 choices' }
+            Write-Host '::notice::Questions 55 and 65 checked'
+            curl.exe -fs --max-time 5 -o NUL "$origin/show/start"
+            if ($LASTEXITCODE -ne 0) { throw 'TV page' }
+            Write-Host '::notice::Windows game server, TV start page, 75 questions, five final statements and four tie-breaks OK'
+            $ready = $false
+            $embedded = $false
+            for ($i=0; $i -lt 15; $i++) {
+              Start-Sleep -Seconds 1
+              $game.Refresh()
+              if ($game.HasExited) { throw 'Launcher exited' }
+              if ($game.MainWindowHandle -eq 0) { continue }
+              $window = [Windows.Automation.AutomationElement]::FromHandle($game.MainWindowHandle)
+              $items = $window.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition)
+              foreach ($item in $items) {
+                if ($item.Current.AutomationId -eq 'localPlay' -or $item.Current.Name -like '*Pripoj mobil*' -or $item.Current.Name -like '*Ovl*da* z po*ta*a*') { $ready = $true }
+                if ($item.Current.Name -like '*Otvori* TV v prehliada*i*') { throw 'WebView2 missing, browser fallback is available' }
+              }
+              $edge = @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'")
+              $root = @($edge | Where-Object { $_.ParentProcessId -eq $game.Id })
+              $renderers = @($edge | Where-Object { $_.ParentProcessId -in $root.ProcessId -and $_.CommandLine -match '--type=renderer' })
+              $embedded = $renderers.Count -gt 0
+              if ($ready -and $embedded) { break }
+            }
+            Get-GameStatus
+            Write-Host "::notice::WebView2 renderer = $embedded, pairing controls = $ready"
+            if (-not $embedded) { throw 'Missing WebView2 renderer' }
+            if (-not $ready) { throw 'Could not confirm pairing controls' }
+            if (-not $game.CloseMainWindow() -or -not $game.WaitForExit(15000)) { throw 'Window close failed' }
+            if (Get-Process -Name 'QuizArena.Server' -ErrorAction SilentlyContinue) { throw 'Server still running' }
+            Write-Host '::notice::QuizArena window and game server closed normally'
+          } catch {
+            $message = $_.Exception.Message -replace '[\r\n]+',' '
+            Write-Host "::error::Step $($_.InvocationInfo.ScriptLineNumber) - $($message.Substring(0,[Math]::Min(300,$message.Length)))"
+            exit 1
+          }
+  linux:
+    strategy:
+      matrix:
+        include:
+          - arch: arm64
+            machine: aarch64
+            os: ubuntu-24.04-arm
+            digest: 6dd9acd8effaeb9ced45ac2fcd4acbc23db03a01f5568192df413c341f775ea0
+          - arch: x64
+            machine: x86_64
+            os: ubuntu-24.04
+            digest: e09a53c47c82575bb2b673590453041044e4d7bc5d5c5faac2755d2b8a34224d
+    name: Linux ${{ matrix.arch }} – spustenie hry
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - name: Stiahnuť balík a overiť hru
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "${{ matrix.machine }}"
+          curl -fsSL --retry 2 -o game.tar.gz https://raw.githubusercontent.com/Interacti0n/QuizArena-release/${{ github.sha }}/QuizArena-v2.4.0-linux-${{ matrix.arch }}.tar.gz
+          echo '${{ matrix.digest }}  game.tar.gz' | sha256sum --strict -c -
+          tar -xzf game.tar.gz
+          cd QuizArena-v2.4.0-linux-${{ matrix.arch }}
+          ./QuizArena --no-browser > "$RUNNER_TEMP/quiz.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5197/show/start -o /dev/null
+          curl -fsS http://127.0.0.1:5197/api/party/pack/crew2 | jq -e '(.rounds | length) == 3 and ([.rounds[][] | .questions[]] | length) == 75 and (.ties | length) == 4 and (.final.statements | length) == 5 and (.final.explanations | length) == 5 and (.rounds[2][0].questions[4].note | contains("17.3.2.2") and contains("21.3.2.3")) and ([.rounds[2][2].questions[4].choices[] | split(" – ")[0]] | unique | length) == 4'
+          echo 'Linux game server, TV page, 75 questions, five final statements and four tie-breaks OK'
